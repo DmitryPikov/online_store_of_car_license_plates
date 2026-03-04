@@ -1,0 +1,13 @@
+{% extends 'index.html' %}
+
+{% block content %}
+<h2>Удаление автомобильного номера</h2>
+
+<p>Вы уверены, что хотите удалить "{{ object }}"?</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-sm btn-danger">Да, удалить</button>
+    <a href="{% url 'index' %}" class="btn btn-sm btn-primary">Отмена</a>
+</form>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Магазин автомобильных номеров</title>
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body>
+{% include 'includes/menu.html' %}
+<br>
+<div class="container mt-1">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            {% block content %}
+                {% if user.is_authenticated %}
+                    {% for car_license_plate in object_list %}
+                        <div class="card mb-2">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5>{{ car_license_plate.number }}{{ car_license_plate.region }}</h5>
+                                        {% if car_license_plate.owner %}
+                                            <small class="text-muted">Владелец: {{ car_license_plate.owner.username }}</small>
+                                        {% endif %}
+                                    </div>
+                                    {% if user == car_license_plate.owner %}
+                                        <div class="button-group d-flex gap-2">
+                                            <a href="{% url 'car_license_plate:license_plate_update' car_license_plate.id %}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-edit"></i> Редактировать
+                                            </a>
+                                            <a href="{% url 'car_license_plate:license_plate_delete' car_license_plate.id %}" class="btn btn-sm btn-danger">
+                                                <i class="fas fa-trash"></i> Удалить
+                                            </a>
+                                            {% if car_license_plate.is_paid %}
+                                                <a href="#" class="btn btn-sm btn-success disabled" aria-disabled="true">✔ Оплачено</a>
+                                            {% else %}
+                                                <a href="{% url 'car_license_plate:license_plate_pay' car_license_plate.id %}" class="btn btn-sm btn-success">💳 Оплатить</a>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="alert alert-info text-center">
+                            У вас пока нет номеров
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-info text-center">
+                        Нет доступных номеров
+                    </div>
+                {% endif %}
+            {% endblock %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{% extends "index.html" %}
+
+{% block title %}Добавление номера{% endblock %}
+
+{% block content %}
+<h2>
+    {% if object %}
+        Редактирование номера
+    {% else %}
+        Добавление нового номера
+    {% endif %}
+</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary mt-3">
+        {% if object %}
+            <i class="fas fa-save"></i>Сохранить изменения
+        {% else %}
+            <i class="fas fa-plus"></i> Добавить номер
+        {% endif %}
+    </button>
+    <a href="{% url 'index' %}" class="btn btn-secondary mt-3">Отмена</a>
+</form>
+{% endblock %}
