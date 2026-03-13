@@ -23,6 +23,7 @@ class User(AbstractUser):
         null=False,
         blank=False,
     )
+    verification_code = models.CharField(max_length=4, null=True, blank=True)
 
     USERNAME_FIELD = "phone_number"
     REQUIRED_FIELDS = ["email", "username"]

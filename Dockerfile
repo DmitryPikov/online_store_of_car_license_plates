@@ -4,6 +4,14 @@ FROM python:3.14-alpine
 # Устанавливаем рабочую директорию в контейнере
 WORKDIR /app
 
+# Устанавливаем системные зависимости для компиляции
+RUN apk add --no-cache \
+    gcc \
+    musl-dev \
+    python3-dev \
+    attr-dev \
+    linux-headers
+
 # Устанавливаем Poetry
 RUN pip install poetry
 

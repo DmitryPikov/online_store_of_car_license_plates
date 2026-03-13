@@ -11,13 +11,14 @@ dependencies = [
     "platformdirs (==4.5.1)",
     "django (>=6.0,<7.0)",
     "psycopg (>=3.3.2,<4.0.0)",
-    "librt (==0.7.7)",
     "psycopg-binary (>=3.3.2,<4.0.0)",
     "load-dotenv (>=0.1.0,<0.2.0)",
     "pathspec (==1.0.3)",
     "djangorestframework-simplejwt[crypto] (>=5.5.1,<6.0.0)",
     "stripe (>=14.4.0,<15.0.0)",
-    "coverage (>=7.13.4,<8.0.0)"
+    "coverage (>=7.13.4,<8.0.0)",
+    "redis (>=7.3.0,<8.0.0)",
+    "crefi (>=2.0.9,<3.0.0)"
 ]
 
 [build-system]

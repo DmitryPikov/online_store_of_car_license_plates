@@ -1,9 +1,9 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Q
+from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views import View
-from django.views.generic import DeleteView, ListView
+from django.views.generic import DeleteView, DetailView, ListView
 from django.views.generic.edit import CreateView, UpdateView
 
 from .forms import CarPlateForm
@@ -53,11 +53,41 @@ class CarLicensePlateCreateView(LoginRequiredMixin, CreateView):
         Обрабатывает валидную форму, устанавливая владельца и статус оплаты.
         """
 
+        letter1 = form.cleaned_data.get("letter1")
+        number1 = form.cleaned_data.get("number1")
+        number2 = form.cleaned_data.get("number2")
+        number3 = form.cleaned_data.get("number3")
+        letter2 = form.cleaned_data.get("letter2")
+        letter3 = form.cleaned_data.get("letter3")
+        region = form.cleaned_data.get("region")
+
+        number = f"{letter1}{number1}{number2}{number3}{letter2}{letter3}"
+
+        if CarLicensePlate.objects.filter(number=number, region=region).exists():
+            form.add_error(None, f"Автомобильный номер {number} с регионом {region} уже существует")
+            return self.form_invalid(form)
+
         form.instance.owner = self.request.user
         form.instance.is_paid = False
         self.object = form.save()
 
         return redirect("index")
+
+
+class CarLicensePlateDetailView(LoginRequiredMixin, DetailView):
+    """
+    Представление для просмотра детальной информации автомобильного номера.
+    """
+
+    model = CarLicensePlate
+    template_name = "car_license_detail.html"
+    context_object_name = "object"
+
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        CarLicensePlate.objects.filter(pk=self.object.pk).update(views=F("views") + 1)
+
+        return super().get(request, *args, **kwargs)
 
 
 class CarLicensePlatePay(View):
@@ -70,6 +100,7 @@ class CarLicensePlatePay(View):
         """
         Обрабатывает GET запрос для создания сессии оплаты.
         """
+
         plate = get_object_or_404(CarLicensePlate, pk=pk, owner=request.user)
 
         import stripe
@@ -109,6 +140,7 @@ class PaymentSuccessView(View):
         """
         Обрабатывает GET запрос после успешной оплаты.
         """
+
         from .models import CarLicensePlate
 
         plate = CarLicensePlate.objects.get(id=pk)

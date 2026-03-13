@@ -194,9 +194,22 @@ class CarPlateForm(forms.ModelForm):
         widget=forms.Select(),
     )
 
+    price = forms.IntegerField(
+        label="Стоимость",
+        min_value=0,
+        max_value=999999,
+        error_messages={
+            "min_value": "Стоимость не может быть отрицательной",
+            "max_value": "Стоимость не может превышать 999999",
+            "required": "Поле обязательно для заполнения",
+            "invalid": "Введите целое число",
+        },
+        widget=forms.NumberInput(attrs={"placeholder": "Введите стоимость от 0 до 999999", "class": "form-control"}),
+    )
+
     class Meta:
         model = CarLicensePlate
-        fields = ["letter1", "number1", "number2", "number3", "letter2", "letter3", "region"]
+        fields = ["letter1", "number1", "number2", "number3", "letter2", "letter3", "region", "price"]
 
     def __init__(self, *args, **kwargs):
         """Инициализация формы. Если есть существующий объект, разбираем номер на составные части"""
@@ -217,6 +230,7 @@ class CarPlateForm(forms.ModelForm):
                 self.fields["letter3"].initial = number[5]  # третья буква
 
             self.fields["region"].initial = self.instance.region
+            self.fields["price"].initial = self.instance.price
 
     def clean(self):
         """Объединяем отдельные поля в один номер"""
@@ -229,6 +243,7 @@ class CarPlateForm(forms.ModelForm):
         letter2 = cleaned_data.get("letter2")
         letter3 = cleaned_data.get("letter3")
         region = cleaned_data.get("region")
+        price = cleaned_data.get("price")
 
         if "-" in (letter1, number1, number2, number3, letter2, letter3, region):
             raise forms.ValidationError("Все поля должны быть заполнены")
@@ -236,6 +251,7 @@ class CarPlateForm(forms.ModelForm):
         else:
             cleaned_data["number"] = f"{letter1}{number1}{number2}{number3}{letter2}{letter3}"
             cleaned_data["region"] = region
+            cleaned_data["price"] = price
 
         return cleaned_data
 
@@ -245,6 +261,7 @@ class CarPlateForm(forms.ModelForm):
 
         instance.number = self.cleaned_data.get("number")
         instance.region = self.cleaned_data.get("region")
+        instance.price = self.cleaned_data.get("price")
 
         if commit:
             instance.save()

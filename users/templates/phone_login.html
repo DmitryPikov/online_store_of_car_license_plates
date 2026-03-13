@@ -1,0 +1,28 @@
+{% extends "index.html" %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<h2>Вход по коду подтверждения</h2>
+<form method="post">
+    {% csrf_token %}
+    <div>
+        <label for="{{ form.phone_number.id_for_label }}">Номер телефона:</label><br>
+        {{ form.phone_number }}
+        {% if form.phone_number.errors %}
+            <div style="color: red;">
+                {{ form.phone_number.errors }}
+            </div>
+        {% endif %}
+    </div>
+    <button type="submit" class="btn btn-primary my-3">Получить код</button>
+</form>
+
+    {% if form.errors %}
+        <div style="color: red;">
+            {{ form.errors }}
+        </div>
+    {% endif %}
+
+    <p>Нет аккаунта? <a href="{% url 'users:register' %}">Зарегистрироваться</a></p>
+{% endblock %}

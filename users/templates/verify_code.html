@@ -1,0 +1,25 @@
+{% extends "index.html" %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<h2>Введите код подтверждения</h2>
+
+    <p>Пользователь: <strong>{{ phone_number }}</strong></p>
+    <p>Код был отправлен в терминал</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <label for="code">Код подтверждения:</label>
+        <input type="text" id="code" name="code" maxlength="4" pattern="[0-9]{4}" required>
+        <button type="submit" class="btn btn-primary">Подтвердить</button>
+    </form>
+
+    {% if error %}
+        <div style="color: red;">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <p><a href="{% url 'users:login' %}">Вернуться к вводу имени</a></p>
+{% endblock %}

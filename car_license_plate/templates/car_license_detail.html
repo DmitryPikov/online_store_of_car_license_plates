@@ -1,0 +1,36 @@
+{% extends "index.html" %}
+
+{% block title %}Добавление номера{% endblock %}
+
+{% block content %}
+<div class="card mb-2">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5>{{ object.number }}{{ object.region }}</h5>
+                                        {% if object.owner %}
+                                            <small class="text-muted d-block">Владелец: {{ object.owner.username }}</small>
+                                            <small class="text-muted d-block">Телефон: {{ object.owner.phone_number }}</small>
+                                            <small class="text-muted d-block">Стоимость: {{ object.price }}</small>
+                                            <small class="text-muted d-block">Просмотров: {{ object.views }}</small>
+                                        {% endif %}
+                                    </div>
+                                    {% if user == object.owner %}
+                                        <div class="button-group d-flex gap-2">
+                                            <a href="{% url 'car_license_plate:license_plate_update' object.id %}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-edit"></i> Редактировать
+                                            </a>
+                                            <a href="{% url 'car_license_plate:license_plate_delete' object.id %}" class="btn btn-sm btn-danger">
+                                                <i class="fas fa-trash"></i> Удалить
+                                            </a>
+                                            {% if object.is_paid %}
+                                                <a href="#" class="btn btn-sm btn-success disabled" aria-disabled="true">✔ Оплачено</a>
+                                            {% else %}
+                                                <a href="{% url 'car_license_plate:license_plate_pay' object.id %}" class="btn btn-sm btn-success">💳 Оплатить</a>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+{% endblock %}
